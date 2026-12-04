@@ -1,0 +1,33 @@
+name: ML Pipeline
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  prepare-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Register and validate the dataset
+        run: python src/register_data.py
+
+      - name: Prepare the data (clean and split)
+        run: python src/prepare_data.py
+
+      - name: Upload train and test files as an artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: prepared-data
+          path: prepared_data/
