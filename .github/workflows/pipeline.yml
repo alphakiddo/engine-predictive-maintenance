@@ -5,6 +5,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   prepare-data:
     runs-on: ubuntu-latest
@@ -31,3 +34,47 @@ jobs:
         with:
           name: prepared-data
           path: prepared_data/
+
+  train-model:
+    needs: prepare-data
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Download the prepared data artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: prepared-data
+          path: prepared_data/
+
+      - name: Train, tune and track the models
+        run: python src/train_model.py
+
+      - name: Upload the MLflow tracking records
+        uses: actions/upload-artifact@v4
+        with:
+          name: mlflow-tracking
+          path: |
+            mlflow.db
+            mlruns/
+
+      - name: Commit the best model to the repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -f models/best_model.pkl models/metrics.json
+          if git diff --cached --quiet; then
+            echo "No model changes to commit"
+          else
+            git commit -m "Update best model [skip ci]"
+            git push
+          fi
