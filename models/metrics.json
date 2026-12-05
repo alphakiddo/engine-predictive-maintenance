@@ -1,0 +1,17 @@
+{
+  "best_model": "Gradient Boosting",
+  "cv_roc_auc": 0.7031,
+  "best_params": {
+    "learning_rate": 0.05,
+    "max_depth": 2,
+    "n_estimators": 200,
+    "subsample": 0.8
+  },
+  "test_metrics": {
+    "test_accuracy": 0.6675,
+    "test_precision": 0.6928,
+    "test_recall": 0.849,
+    "test_f1": 0.763,
+    "test_roc_auc": 0.7001
+  }
+}
